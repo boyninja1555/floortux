@@ -38,13 +38,23 @@ Confirm() {
 
 Verify() {
 	Log "Verifying '$1'"
-	if ! command -v sudo > /dev/null 2>&1; then
+	if ! command -v $1 > /dev/null 2>&1; then
 		Log "Installing '$1'"
 		sudo apt-get install $2
 		Success "Installed '$1'"
 	fi
 	Success "Verified '$1'"
 }
+
+ARCH=$(uname -m)
+case "$ARCH" in
+	x86_64|amd64)
+		ARCH="x86_64"
+		;;
+	aarch64|arm64)
+		ARCH="arm64"
+		;;
+esac
 
 # Pre-install notes
 echo "The Floortux Installer may ask for credentials to complete package management operations. Enter your password when prompted if you're good with installing required packages."
@@ -67,30 +77,56 @@ Log "Upgrading packages"
 sudo apt-get upgrade
 Success "Upgraded packages"
 
-Log "Cloning Floortux repo"
-if [ -d ~/.floortux-repo/ ]; then
-    if Confirm "A directory at ~/.floortux-repo/ already exists. Use it during further installation?"; then
+Log "Cloning floorcfg repo"
+if [ -d ~/.floorcfg-repo/ ]; then
+    if Confirm "A directory at ~/.floorcfg-repo/ already exists. Use it during further installation?"; then
         Log "Canceled clone"
     else
-        Verify git
-        rm -rf ~/.floortux-repo/
-        git clone --recurse-submodules https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
-        Log "Cloned Floortux repo (~/.floortux-repo/)"
+        Verify "git" "git"
+        rm -rf ~/.floorcfg-repo/
+        git clone --recurse-submodules https://github.com/boyninja1555/floorcfg.git ~/.floorcfg-repo/
+        Log "Cloned floorcfg repo (~/.floorcfg-repo/)"
     fi
 else
-    Verify git
-    git clone --recurse-submodules https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
-    Log "Cloned Floortux repo (~/.floortux-repo/)"
+    Verify "git" "git"
+    git clone --recurse-submodules https://github.com/boyninja1555/floorcfg.git ~/.floorcfg-repo/
+    Log "Cloned floorcfg repo (~/.floorcfg-repo/)"
 fi
 
 Verify "make" "build-essential"
 Verify "gcc" "build-essential"
 Verify "ld" "build-essential"
+Verify "cmake" "cmake"
+
+Log "Compiling floorcfg"
+pushd ~/.floorcfg-repo/
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+popd
+Success "Compiled floorcfg"
+
+Log "Cloning Floortux repo"
+if [ -d ~/.floortux-repo/ ]; then
+    if Confirm "A directory at ~/.floortux-repo/ already exists. Use it during further installation?"; then
+        Log "Canceled clone"
+    else
+        Verify "git" "git"
+        rm -rf ~/.floortux-repo/
+        git clone --recurse-submodules https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
+        Log "Cloned Floortux repo (~/.floortux-repo/)"
+    fi
+else
+    Verify "git" "git"
+    git clone --recurse-submodules https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
+    Log "Cloned Floortux repo (~/.floortux-repo/)"
+fi
 
 Log "Compiling Floortux components"
-cd ~/.floortux-repo/
+pushd ~/.floortux-repo/
+mkdir -p lib/
+cp ~/.floorcfg-repo/build/libfloorcfg.a lib/
 make
-cd $OLDPWD
+popd
 Success "Compiled Floortux components"
 
 Log "Moving Floortux Shell"
@@ -98,5 +134,5 @@ sudo mv ~/.floortux-repo/build/shell.elf /usr/bin/ftux.shell
 Success "Moved Floortux Shell (/usr/bin/ftux.shell)"
 
 Log "Creating Floortux Shell config"
-echo "shell {\n\tprompt = \"@ \"\n}\n" > /etc/shell.cfg
+echo -e "shell {\n\tprompt = \"@ \"\n}" | sudo tee /etc/shell.cfg
 Success "Created Floortux Shell config"
