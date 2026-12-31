@@ -74,12 +74,12 @@ if [ -d ~/.floortux-repo/ ]; then
     else
         Verify git
         rm -rf ~/.floortux-repo/
-        git clone https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
+        git clone --recurse-submodules https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
         Log "Cloned Floortux repo (~/.floortux-repo/)"
     fi
 else
     Verify git
-    git clone https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
+    git clone --recurse-submodules https://github.com/boyninja1555/floortux.git ~/.floortux-repo/
     Log "Cloned Floortux repo (~/.floortux-repo/)"
 fi
 
