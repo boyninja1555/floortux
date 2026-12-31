@@ -134,5 +134,5 @@ sudo mv ~/.floortux-repo/build/shell.elf /usr/bin/ftux.shell
 Success "Moved Floortux Shell (/usr/bin/ftux.shell)"
 
 Log "Creating Floortux Shell config"
-echo -e "shell {\n\tprompt = \"@ \"\n}" | sudo tee /etc/shell.cfg
+echo -e "shell {\n\tprompt = \"{cwd}@ \"\n}" | sudo tee /etc/shell.cfg
 Success "Created Floortux Shell config"
