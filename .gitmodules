@@ -1,0 +1,3 @@
+[submodule "floorcfg"]
+	path = floorcfg
+	url = https://github.com/boyninja1555/floorcfg.git

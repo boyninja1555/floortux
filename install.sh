@@ -92,3 +92,11 @@ cd ~/.floortux-repo/
 make
 cd $OLDPWD
 Success "Compiled Floortux components"
+
+Log "Moving Floortux Shell"
+sudo mv ~/.floortux-repo/build/shell.elf /usr/bin/ftux.shell
+Success "Moved Floortux Shell (/usr/bin/ftux.shell)"
+
+Log "Creating Floortux Shell config"
+echo "shell {\n\tprompt = \"@ \"\n}\n" > /etc/shell.cfg
+Success "Created Floortux Shell config"
