@@ -51,8 +51,8 @@ fi
 Success "Verified 'sudo'"
 
 Log "Updating package lists"
-sudo apt update
+sudo apt-get update
 Success "Updated package lists"
 Log "Upgrading packages"
-sudo apt upgrade
+sudo apt-get upgrade
 Success "Upgraded packages"
