@@ -36,6 +36,16 @@ Confirm() {
 	esac
 }
 
+Verify() {
+	Log "Verifying '$1'"
+	if ! command -v sudo > /dev/null 2>&1; then
+		Log "Installing '$1'"
+		sudo apt-get install $2
+		Success "Installed '$1'"
+	fi
+	Success "Verified '$1'"
+}
+
 # Pre-install notes
 echo "The Floortux Installer may ask for credentials to complete package management operations. Enter your password when prompted if you're good with installing required packages."
 echo "Every Floortux package is strictly required, therefore will be installed regardless of your input. Maybe look into manual installation if this doesn't sound right?"
