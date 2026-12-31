@@ -66,3 +66,24 @@ Success "Updated package lists"
 Log "Upgrading packages"
 sudo apt-get upgrade
 Success "Upgraded packages"
+
+Log "Cloning Floortux repo"
+if [ -d "/tmp/floortux-repo/" ]; then
+	if ! Confirm "A directory at /tmp/floortux-repo/ already exists. Use it during further installation?"; then
+		Verify "git" "git"
+
+		sudo rm -rf /tmp/floortux-repo/
+		sudo git clone https://github.com/boyninja1555/floortux.git /tmp/floortux-repo/
+		Log "Cloned Floortux repo (/tmp/floortux-repo/)"
+	fi
+fi
+
+Verify "make" "build-essential"
+Verify "gcc" "build-essential"
+Verify "ld" "build-essential"
+
+Log "Compiling Floortux components"
+cd /tmp/floortux-repo/
+make
+cd $OLDPWD
+Success "Compiled Floortux components"
