@@ -1,16 +1,16 @@
 CC     = gcc
-CCFLAG = -Wall -Wextra -std=c17
+CCFLAG = -Wall -Wextra -std=c++23
 
 LD     = gcc
 LDFLAG = -s
 
-SOURCE_SHELL = $(wildcard shell/src/*.c)
-OBJECT_SHELL = $(patsubst shell/src/%.c,build/shell/%.o,$(SOURCE_SHELL))
+SOURCE_SHELL = $(wildcard shell/src/*.cpp)
+OBJECT_SHELL = $(patsubst shell/src/%.cpp,build/shell/%.o,$(SOURCE_SHELL))
 TARGET_SHELL = build/shell.elf
 
 all: $(TARGET_SHELL)
 
-build/shell/%.o: shell/src/%.c
+build/shell/%.o: shell/src/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "   CC   $<"
 	@$(CC) $(CCFLAG) -I shell/src/ -o $@ -c $<
