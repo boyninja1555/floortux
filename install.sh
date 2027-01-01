@@ -126,6 +126,7 @@ pushd ~/.floortux-repo/
 if Confirm "Apply bash config?"; then
 	Log "Applying bash config"
 	cp config/bash.sh ~/.bashrc
+	source ~/.bashrc
 	Success "Applied bash config"
 else
 	Log "Keeping existing bash config"
