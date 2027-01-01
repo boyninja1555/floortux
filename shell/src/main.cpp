@@ -1,5 +1,7 @@
+#include <sys/wait.h>
 #include <linux/limits.h>
 #include <unistd.h>
+#include <cstring>
 #include <iostream>
 #include "floorcfg.hpp"
 #include "lexer.hpp"
@@ -70,17 +72,47 @@ bool Dispatch(const std::string &opcode, const std::vector<std::string> &operand
 		return true;
 	}
 
+	if (access(opcode.c_str(), F_OK) == 0)
+	{
+		pid_t pid = fork();
+		if (pid < 0)
+		{
+			std::perror("fork");
+			return true;
+		}
+		else if (pid == 0)
+		{
+			auto argv = (const char **)std::malloc(sizeof(char *) * (operands.size() + 1));
+			for (std::size_t i = 0; i < operands.size(); i++)
+				argv[i + 1] = operands.at(i).c_str();
+			argv[0] = opcode.c_str();
+
+			int status = execv(opcode.c_str(), (char *const *)argv);
+			std::free((void *)argv);
+			_exit(status);
+		}
+
+		waitpid(pid, nullptr, 0);
+		return true;
+	}
+
 	std::cerr << "Unknown opcode '" << opcode << '\'' << std::endl;
+	std::perror("\tDispatch");
 	return true;
 }
 
 bool Prompt(Lexer &lexer, const std::string &prompt)
 {
-	char cwd[PATH_MAX + 1];
-	getcwd(cwd, PATH_MAX + 1);
+	char cwd[PATH_MAX];
+	getcwd(cwd, PATH_MAX);
+
+	char host[_SC_HOST_NAME_MAX];
+	gethostname(host, _SC_HOST_NAME_MAX);
 
 	std::string pprompt = prompt;
 	ReplaceAll(pprompt, "{cwd}", cwd);
+	ReplaceAll(pprompt, "{user}", getlogin());
+	ReplaceAll(pprompt, "{host}", host);
 	std::cout << pprompt;
 
 	std::string input;
