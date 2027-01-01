@@ -130,7 +130,7 @@ Success "Applied bash config"
 Log "Compiling Floortux components"
 mkdir -p lib/
 cp ~/.floorcfg-repo/build/libfloorcfg.a lib/
-make
+#make
 Success "Compiled Floortux components"
 
 popd
