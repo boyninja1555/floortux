@@ -121,18 +121,16 @@ else
     Log "Cloned Floortux repo (~/.floortux-repo/)"
 fi
 
-Log "Compiling Floortux components"
 pushd ~/.floortux-repo/
+
+Log "Applying bash config"
+cp config/bash.sh ~/.bashrc
+Success "Applied bash config"
+
+Log "Compiling Floortux components"
 mkdir -p lib/
 cp ~/.floorcfg-repo/build/libfloorcfg.a lib/
 make
-popd
 Success "Compiled Floortux components"
 
-Log "Moving Floortux Shell"
-sudo mv ~/.floortux-repo/build/shell.elf /usr/bin/ftux.shell
-Success "Moved Floortux Shell (/usr/bin/ftux.shell)"
-
-Log "Creating Floortux Shell config"
-echo -e "shell {\n\tprompt = \"{user}@{host}:{cwd}# \"\n}" | sudo tee /etc/shell.cfg
-Success "Created Floortux Shell config"
+popd

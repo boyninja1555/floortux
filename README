@@ -2,7 +2,7 @@ $ floortux
 Don't you just HATE your base Debian installation?
 Well me three! Floortux is a collection of replacements for common components on your system, and a nice bash script so you don't end up compiling everything yourself.
 Floortux currently replaces your:
- - shell program
+ - bash config
 
 The repo's LICENSE file applies to all subprojects. Be a good open-source contributor!
 $
